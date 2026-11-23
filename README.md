@@ -1,7 +1,7 @@
 # AI or Not: website perception study
 
 A study platform for the Data Science teaching & learning lab. Participants (students who have
-taken DSC 106) explore real DSC 106 final-project websites and answer closed-ended questions
+taken DSC 106) explore real DSC 106 final-project websites and answer mostly closed-ended questions
 about whether each one looks AI-generated, and why.
 
 The website is on the left and fully interactive. The questions sit in a panel on the right.

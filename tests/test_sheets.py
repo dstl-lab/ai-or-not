@@ -40,12 +40,12 @@ def test_completed_site_is_appended_then_updated_in_place(client, gws, paths):
     assert db.unsynced_visits() == []
 
     # An edit after completion rewrites the same row rather than adding a new one.
-    client.put(f"/api/sessions/{sid}/sites/alpha/answers", json={"answers": {"polish": 1}})
+    client.put(f"/api/sessions/{sid}/sites/alpha/answers", json={"answers": {"human_thought": 1}})
     assert db.unsynced_visits() == [(sid, "alpha")]
     sync.sync_one(sid, "alpha")
     last = gws.calls[-1]
     assert last[0] == "update" and last[1]["range"] == "responses!A2"
-    assert last[2]["values"][0][header.index("polish")] == 1
+    assert last[2]["values"][0][header.index("human_thought")] == 1
 
 
 def test_failures_are_recorded_and_left_pending(client, gws, paths):
@@ -78,7 +78,7 @@ def test_sync_finds_row_after_rows_move(client, gws, paths):
     other = list(gws.values[1])
     other[2] = "another-session"
     gws.values.insert(1, other)
-    client.put(f"/api/sessions/{sid}/sites/alpha/answers", json={"answers": {"polish": 1}})
+    client.put(f"/api/sessions/{sid}/sites/alpha/answers", json={"answers": {"human_thought": 1}})
     sync.sync_one(sid, "alpha")
     assert gws.calls[-1][1]["range"] == "responses!A3"
     assert gws.values[1] == other

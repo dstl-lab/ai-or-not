@@ -48,7 +48,7 @@ def test_websites_stay_locked_until_background_is_answered(client):
 
 def test_survey_answers_are_validated_per_section(client):
     sid = start(client, background=False)
-    assert survey(client, sid, "background", {"polish": 3}).status_code == 422  # a site question
+    assert survey(client, sid, "background", {"human_thought": 3}).status_code == 422  # a site question
     assert survey(client, sid, "background", {"phd_year": "y9"}).status_code == 422
     assert survey(client, sid, "nonsense", {}).status_code == 404
 
@@ -58,7 +58,6 @@ def test_shared_feature_list_is_used_everywhere(client):
     data = client.get(f"/api/sessions/{sid}").json()
     by_id = {q["id"]: q for q in data["questions"] + data["closing"]}
     rows = [r["value"] for r in by_id["feature_rating"]["rows"]]
-    assert [o["value"] for o in by_id["top_ai_feature"]["options"]] == rows + ["none"]
     assert [o["value"] for o in by_id["reliable_signs"]["options"]] == rows
 
 
@@ -98,11 +97,24 @@ def test_later_sites_unlock_only_after_completion(client):
 
 def test_invalid_answers_are_rejected(client):
     sid = start(client)
-    for bad in ({"polish": 9}, {"top_ai_feature": "not_an_option"}, {"ai_extent": "lots"},
+    for bad in ({"human_thought": 9}, {"quality": 0}, {"ai_extent": "lots"},
+                {"top_ai_feature": "gradients"},  # a removed question
+                {"overall_impression": 3}, {"overall_impression": "x" * 1001},
                 {"made_up_question": 1}, {"field": "cs"},  # background question on a site
-                {"feature_rating": {"gradients": 6}}, {"feature_rating": {"gradients": True}},
+                {"feature_rating": {"gradients": 6}}, {"feature_rating": {"gradients": 0}},
+                {"feature_rating": {"gradients": True}},
                 {"feature_rating": {"not_a_feature": 3}}, {"feature_rating": [3]}):
         assert answer(client, sid, "alpha", bad).status_code == 422, bad
+
+
+def test_overall_impression_is_optional_free_text(client):
+    sid = start(client)
+    no_text = {k: v for k, v in FULL.items() if k != "overall_impression"}
+    assert answer(client, sid, "alpha", no_text).json()["missing"] == []
+    assert answer(client, sid, "alpha", {**no_text, "overall_impression": ""}).json()["missing"] == []
+    assert complete(client, sid, "alpha").status_code == 200
+    answer(client, sid, "alpha", FULL)
+    assert client.app_state.db.answers(sid)["alpha"]["overall_impression"] == FULL["overall_impression"]
 
 
 def test_marks_accept_any_number_of_clicks_or_none(client):
@@ -129,11 +141,11 @@ def test_editing_a_completed_site_keeps_history(client):
     sid = start(client)
     answer(client, sid, "alpha", FULL)
     complete(client, sid, "alpha")
-    answer(client, sid, "alpha", {**FULL, "polish": 2})
+    answer(client, sid, "alpha", {**FULL, "human_thought": 2})
     db = client.app_state.db
-    assert db.answers(sid)["alpha"]["polish"] == 2
+    assert db.answers(sid)["alpha"]["human_thought"] == 2
     history = db.export_rows(
-        "SELECT value FROM response_history WHERE session_id = ? AND question_id = 'polish'", (sid,))
+        "SELECT value FROM response_history WHERE session_id = ? AND question_id = 'human_thought'", (sid,))
     assert [h["value"] for h in history] == ["4", "2"]
 
 
@@ -198,8 +210,8 @@ def test_finish_revalidates_previously_completed_answers(client):
     sid = start(client)
     finish_all_sites(client, sid)
     survey(client, sid, "closing", CLOSING)
-    answer(client, sid, "alpha", {"polish": None})
+    answer(client, sid, "alpha", {"human_thought": None})
     assert client.post(f"/api/sessions/{sid}/finish").status_code == 422
     assert client.app_state.db.get_session(sid)["finished_at"] is None
-    answer(client, sid, "alpha", {"polish": 4})
+    answer(client, sid, "alpha", {"human_thought": 4})
     assert client.post(f"/api/sessions/{sid}/finish").status_code == 200

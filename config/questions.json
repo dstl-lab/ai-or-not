@@ -1,6 +1,6 @@
 {
-  "version": "phd-v1",
-  "_about": "Three sections: `background` (once, before the first website), `questions` (asked about every website, in the right-hand panel) and `closing` (once, after the last website). Question ids must be unique across all three. Types: boolean, single, multi, scale, grid, marks (click spots on the website). All questions are required unless \"required\": false. `options` (or a grid's `rows`) may be the name of a list in `option_lists`, so the same feature list is shared everywhere, including the AI-rater prompt. Keep each option's \"value\" stable once data collection starts; it is what gets stored. Labels can be reworded freely.",
+  "version": "phd-v2",
+  "_about": "Three sections: `background` (once, before the first website), `questions` (asked about every website, in the right-hand panel) and `closing` (once, after the last website). Question ids must be unique across all three. Types: boolean, single, multi, scale, grid, marks (click spots on the website), text (short free text, `max_length` characters). All questions are required unless \"required\": false. `options` (or a grid's `rows`) may be the name of a list in `option_lists`, so the same feature list is shared everywhere, including the AI-rater prompt. Keep each option's \"value\" stable once data collection starts; it is what gets stored. Labels can be reworded freely.",
   "option_lists": {
     "features": [
       {"value": "color_scheme", "label": "Colors"},
@@ -106,35 +106,26 @@
     {
       "id": "ai_marks",
       "type": "marks",
-      "prompt": "Click the parts of the website that feel AI-generated.",
-      "help": "Press Start marking, then click every spot that feels AI-generated.",
-      "none_label": "Nothing on this site feels AI-generated"
+      "prompt": "Click directly on the website to mark any parts that look AI-generated.",
+      "help": "Press Start marking below, then click spots on the website on the left (text, charts, buttons, anything). Mark as many as you like, then press Done marking.",
+      "none_label": "Nothing on this site looks AI-generated"
     },
     {
       "id": "feature_rating",
       "type": "grid",
-      "prompt": "Rate how AI-generated each feature looks.",
+      "prompt": "How AI-generated does each feature look?",
       "help": "Choose N/A if the site doesn't have that feature.",
       "rows": "features",
-      "min": 0,
+      "min": 1,
       "max": 5,
       "min_label": "Human-made",
       "max_label": "AI-generated",
       "allow_na": true
     },
     {
-      "id": "top_ai_feature",
-      "type": "single",
-      "prompt": "Which feature looks most AI-generated?",
-      "options": "features",
-      "extra_options": [
-        {"value": "none", "label": "None"}
-      ]
-    },
-    {
       "id": "ai_extent",
       "type": "single",
-      "prompt": "How much of this site did AI build?",
+      "prompt": "How much of this site do you think AI built?",
       "options": [
         {"value": "none", "label": "None"},
         {"value": "a_little", "label": "A little"},
@@ -144,50 +135,30 @@
       ]
     },
     {
-      "id": "design_generic",
+      "id": "human_thought",
       "type": "scale",
-      "prompt": "The design looks template-like.",
+      "prompt": "How much human thought does this site show (choices, ideas, care)?",
       "min": 1,
       "max": 5,
-      "min_label": "Disagree",
-      "max_label": "Agree"
-    },
-    {
-      "id": "writing_ai",
-      "type": "scale",
-      "prompt": "The text sounds AI-written.",
-      "min": 1,
-      "max": 5,
-      "min_label": "Disagree",
-      "max_label": "Agree"
-    },
-    {
-      "id": "polish",
-      "type": "scale",
-      "prompt": "How polished is this site?",
-      "min": 1,
-      "max": 5,
-      "min_label": "Rough",
-      "max_label": "Polished"
+      "min_label": "Very little",
+      "max_label": "A great deal"
     },
     {
       "id": "quality",
       "type": "scale",
-      "prompt": "How good is this project overall?",
+      "prompt": "Regardless of how it was made, how good is this project?",
       "min": 1,
       "max": 5,
       "min_label": "Poor",
       "max_label": "Excellent"
     },
     {
-      "id": "ai_changes_view",
-      "type": "single",
-      "prompt": "Would AI use change your view of its quality?",
-      "options": [
-        {"value": "lower", "label": "Lower"},
-        {"value": "no_change", "label": "No change"},
-        {"value": "higher", "label": "Higher"}
-      ]
+      "id": "overall_impression",
+      "type": "text",
+      "prompt": "What's your overall impression of this website?",
+      "help": "Optional. One or two sentences.",
+      "required": false,
+      "max_length": 1000
     },
     {
       "id": "seen_before",

@@ -6,7 +6,7 @@
     questions   asked about every website (the right-hand panel)
     closing     asked once, after the last website
 
-Six question types are supported, all closed-ended:
+Seven question types are supported:
 
     boolean  two choices, stored as true/false
     single   pick one option (multiple choice)
@@ -19,6 +19,8 @@ Six question types are supported, all closed-ended:
     marks    the participant clicks spots on the website itself, as many as they like;
              stored as a list of marks (see MARK_FIELDS), or "none" when they tick
              `none_label` ("Nothing looks AI-generated") instead
+    text     short free text, at most `max_length` characters (default 1000);
+             usually paired with "required": false
 
 A `single` question may use `options_from: "<multi question id>"` instead of
 `options`, in which case it only offers what the participant picked there.
@@ -33,7 +35,7 @@ from dataclasses import dataclass, field
 
 from .config import ConfigError, read_json
 
-TYPES = {"boolean", "single", "multi", "scale", "grid", "marks"}
+TYPES = {"boolean", "single", "multi", "scale", "grid", "marks", "text"}
 SECTIONS = ("background", "questions", "closing")
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
 NA = "na"
@@ -86,6 +88,7 @@ class Question:
     rows: tuple[Option, ...] = ()
     allow_na: bool = False
     none_label: str | None = None
+    max_length: int = 1000
 
     def option_values(self, questions_by_id):
         source = questions_by_id[self.options_from] if self.options_from else self
@@ -189,6 +192,8 @@ def validate_question(q, section_seen):
     if q.type in {"scale", "grid"} and not (
             isinstance(q.min, int) and isinstance(q.max, int) and q.min < q.max):
         raise ConfigError(f"questions.json: {q.type} {qid!r} needs integer min < max")
+    if q.type == "text" and not (is_int(q.max_length) and q.max_length > 0):
+        raise ConfigError(f"questions.json: text {qid!r} needs a positive integer max_length")
     if q.type == "grid":
         values = [r.value for r in q.rows]
         if not values or len(set(values)) != len(values):
@@ -249,6 +254,8 @@ def check_answer(question, value, questions_by_id):
                            or (question.allow_na and v == NA))
             for k, v in value.items()
         )
+    elif t == "text":
+        ok = isinstance(value, str) and len(value) <= question.max_length
     elif t == "marks":
         ok = (value == NONE_MARKED and question.none_label is not None) or valid_marks(value)
     else:  # multi

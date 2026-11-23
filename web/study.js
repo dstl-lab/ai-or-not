@@ -69,6 +69,7 @@ function missingIds(a, questions) {
 }
 
 function readValue(q, fieldset) {
+  if (q.type === "text") return fieldset.querySelector("textarea").value.trim();
   if (q.type === "multi") return [...fieldset.querySelectorAll("input:checked")].map((i) => i.value);
   if (q.type === "grid") {
     const value = {};
@@ -233,6 +234,12 @@ function renderInputs(q, a, questions) {
     return renderGrid(q, value);
   } else if (q.type === "marks") {
     return renderMarks(q, value);
+  } else if (q.type === "text") {
+    const area = document.createElement("textarea");
+    Object.assign(area, { name, rows: 3, maxLength: q.max_length, value: value ?? "" });
+    area.setAttribute("aria-label", q.prompt);
+    area.className = "text-answer";
+    return area;
   } else if (q.type === "multi") {
     box.className = "options";
     for (const o of q.options) {
@@ -901,14 +908,21 @@ function onChange(e) {
   setAnswer(q, readValue(q, fieldset));
 }
 
+// Free text is saved as the participant types (the autosave debounces it).
+function onTextInput(e) {
+  if (e.target.tagName === "TEXTAREA") onChange(e);
+}
+
 function wireEvents() {
   els.questions.addEventListener("change", onChange);
+  els.questions.addEventListener("input", onTextInput);
   els.questions.addEventListener("click", onMarksClick);
   els.markDone.addEventListener("click", () => setMarking(false));
   document.addEventListener("keydown", (e) => e.key === "Escape" && setMarking(false));
   // Keep mark outlines on moving content (animations, sticky sections) roughly in place.
   setInterval(() => drawOverlay(), 1000);
   els.surveyQuestions.addEventListener("change", onChange);
+  els.surveyQuestions.addEventListener("input", onTextInput);
   els.next.addEventListener("click", onNext);
   els.prev.addEventListener("click", () => {
     if (state.index > 0) goTo(state.index - 1);

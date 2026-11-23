@@ -18,7 +18,7 @@ export unless you tick *Include practice sessions* (or pass `--practice`).
 | `completed_at` | When they first answered everything and pressed Next (blank = not finished) |
 | `seconds_on_site` | Time this site was on screen with the study tab visible, summed over visits |
 | *one column per question id* | The latest answer (see question ids below). Booleans are `TRUE`/`FALSE`; multi-selects are `; `-separated |
-| `feature_rating__<feature>` | The 0–5 grid, one column per feature; `NA` = participant chose N/A |
+| `feature_rating__<feature>` | The 1–5 grid, one column per feature; `NA` = participant chose N/A |
 | `ai_marks` | Short list of the spots clicked on the site (`1. Heading: … \| 2. Chart or graphic`), or `none` |
 | `ai_marks__count` | Number of spots clicked (0 if they ticked "Nothing feels AI-generated") |
 | `<question>__<option>` | 1/0 indicator for each multi-select option (1 = ticked), blank if unanswered |
@@ -70,10 +70,10 @@ participants by `selector` (or by which section contains it) rather than by pixe
 `site_award`, `first_opened_at`, `completed_at`, `seconds_on_site`, `revision` (number of answer
 changes saved for this site).
 
-## Questions (`config/questions.json`, version `phd-v1`)
+## Questions (`config/questions.json`, version `phd-v2`)
 
 The feature list is defined once (`option_lists.features`) and shared by `feature_rating`,
-`top_ai_feature` and `reliable_signs`, so the same list can be given to the AI
+and `reliable_signs`, so the same list can be given to the AI
 rater: `color_scheme` (Colors), `gradients`, `typography` (Fonts), `emoji_icons`, `buttons`
 (Buttons and hover effects), `layout` (Layout and spacing), `animations`, `charts`, `writing`,
 `navigation`.
@@ -96,15 +96,12 @@ rater: `color_scheme` (Colors), `gradients`, `typography` (Fonts), `emoji_icons`
 
 | id | Type | Prompt | Stored values |
 |---|---|---|---|
-| `ai_marks` | marks (click on the site) | Click the parts of the website that feel AI-generated. | list of marks (any number; see `marks.csv`), or `"none"` |
-| `feature_rating` | grid 0–5 + N/A | Rate how AI-generated each feature looks. | `{feature: 0–5 or "na"}`; 0 human-made – 5 AI-generated |
-| `top_ai_feature` | single | Which feature looks most AI-generated? | a feature, or `none` |
-| `ai_extent` | single | How much of this site did AI build? | `none`, `a_little`, `about_half`, `most`, `nearly_all` |
-| `design_generic` | scale 1–5 | The design looks template-like. | 1 disagree – 5 agree |
-| `writing_ai` | scale 1–5 | The text sounds AI-written. | 1 disagree – 5 agree |
-| `polish` | scale 1–5 | How polished is this site? | 1 rough – 5 polished |
-| `quality` | scale 1–5 | How good is this project overall? | 1 poor – 5 excellent |
-| `ai_changes_view` | single | Would AI use change your view of its quality? | `lower`, `no_change`, `higher` |
+| `ai_marks` | marks (click on the site) | Click directly on the website to mark any parts that look AI-generated. | list of marks (any number; see `marks.csv`), or `"none"` |
+| `feature_rating` | grid 1–5 + N/A | How AI-generated does each feature look? | `{feature: 1–5 or "na"}`; 1 human-made – 5 AI-generated |
+| `ai_extent` | single | How much of this site do you think AI built? | `none`, `a_little`, `about_half`, `most`, `nearly_all` |
+| `human_thought` | scale 1–5 | How much human thought does this site show (choices, ideas, care)? | 1 very little – 5 a great deal |
+| `quality` | scale 1–5 | Regardless of how it was made, how good is this project? | 1 poor – 5 excellent |
+| `overall_impression` | text (optional) | What's your overall impression of this website? | free text, up to 1000 characters; blank if skipped |
 | `seen_before` | single | Have you seen this site before? | `no`, `yes_seen`, `yes_made` |
 
 Consider excluding (or analyzing separately) judgments where `seen_before` is `yes_made`.

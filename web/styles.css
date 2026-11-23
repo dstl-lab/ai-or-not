@@ -181,7 +181,7 @@ body.study { overflow: hidden; }
 
 .option.disabled { cursor: default; opacity: 0.5; }
 
-/* Rating grid: one 0-5 row per feature, with an N/A button at the end. */
+/* Rating grid: one 1-5 row per feature, with an N/A button at the end. */
 .grid { margin-top: 10px; display: grid; gap: 10px; }
 .grid .scale-ends { margin-top: 0; }
 .grid-label { font-size: 13px; margin-bottom: 4px; }
@@ -195,6 +195,14 @@ body.study { overflow: hidden; }
 .grid-cells .option input { position: absolute; opacity: 0; pointer-events: none; }
 .grid-cells .option.na { color: var(--muted); }
 .grid-cells .option:has(input:checked) { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Free-text answer. */
+.text-answer {
+  display: block; width: 100%; margin-top: 10px; padding: 8px 10px; box-sizing: border-box;
+  font: inherit; font-size: 14px; resize: vertical;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text);
+}
+.text-answer:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Marking spots on the website. */
 .marks { margin-top: 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
