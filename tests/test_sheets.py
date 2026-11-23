@@ -35,7 +35,7 @@ def test_completed_site_is_appended_then_updated_in_place(client, gws, paths):
     assert header[:3] == ["synced_at", "participant_id", "session_id"]
     assert row[header.index("participant_id")] == "P01"
     assert row[header.index("ai_marks__count")] == 2
-    assert row[header.index("feature_rating__gradients")] == 9
+    assert row[header.index("feature_rating__gradients")] == 5
     assert row[header.index("feature_rating__charts")] == "NA"
     assert db.unsynced_visits() == []
 

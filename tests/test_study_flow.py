@@ -100,7 +100,7 @@ def test_invalid_answers_are_rejected(client):
     sid = start(client)
     for bad in ({"polish": 9}, {"top_ai_feature": "not_an_option"}, {"ai_extent": "lots"},
                 {"made_up_question": 1}, {"field": "cs"},  # background question on a site
-                {"feature_rating": {"gradients": 11}}, {"feature_rating": {"gradients": True}},
+                {"feature_rating": {"gradients": 6}}, {"feature_rating": {"gradients": True}},
                 {"feature_rating": {"not_a_feature": 3}}, {"feature_rating": [3]}):
         assert answer(client, sid, "alpha", bad).status_code == 422, bad
 
@@ -165,7 +165,7 @@ def test_full_session_and_exports(client):
     assert row["participant_id"] == "P01"
     assert row["ai_marks__count"] == "2"
     assert row["ai_marks"] == "1. Heading: Breathing Smoke | 2. Chart or graphic"
-    assert row["feature_rating__gradients"] == "9" and row["feature_rating__charts"] == "NA"
+    assert row["feature_rating__gradients"] == "5" and row["feature_rating__charts"] == "NA"
     assert "feature_rating" not in row  # the grid is only exported one column per feature
     assert float(row["seconds_on_site"]) == 240
 

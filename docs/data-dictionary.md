@@ -18,7 +18,7 @@ export unless you tick *Include practice sessions* (or pass `--practice`).
 | `completed_at` | When they first answered everything and pressed Next (blank = not finished) |
 | `seconds_on_site` | Time this site was on screen with the study tab visible, summed over visits |
 | *one column per question id* | The latest answer (see question ids below). Booleans are `TRUE`/`FALSE`; multi-selects are `; `-separated |
-| `feature_rating__<feature>` | The 0–10 grid, one column per feature; `NA` = participant chose N/A |
+| `feature_rating__<feature>` | The 0–5 grid, one column per feature; `NA` = participant chose N/A |
 | `ai_marks` | Short list of the spots clicked on the site (`1. Heading: … \| 2. Chart or graphic`), or `none` |
 | `ai_marks__count` | Number of spots clicked (0 if they ticked "Nothing feels AI-generated") |
 | `<question>__<option>` | 1/0 indicator for each multi-select option (1 = ticked), blank if unanswered |
@@ -97,7 +97,7 @@ rater: `color_scheme` (Colors), `gradients`, `typography` (Fonts), `emoji_icons`
 | id | Type | Prompt | Stored values |
 |---|---|---|---|
 | `ai_marks` | marks (click on the site) | Click the parts of the website that feel AI-generated. | list of marks (any number; see `marks.csv`), or `"none"` |
-| `feature_rating` | grid 0–10 + N/A | Rate how AI-generated each feature looks. | `{feature: 0–10 or "na"}`; 0 human-made – 10 AI-generated |
+| `feature_rating` | grid 0–5 + N/A | Rate how AI-generated each feature looks. | `{feature: 0–5 or "na"}`; 0 human-made – 5 AI-generated |
 | `top_ai_feature` | single | Which feature looks most AI-generated? | a feature, or `none` |
 | `ai_extent` | single | How much of this site did AI build? | `none`, `a_little`, `about_half`, `most`, `nearly_all` |
 | `design_generic` | scale 1–5 | The design looks template-like. | 1 disagree – 5 agree |

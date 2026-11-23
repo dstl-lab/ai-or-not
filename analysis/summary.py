@@ -43,11 +43,11 @@ def main():
         print(per_site.to_string(), "\n")
 
     features = pd.DataFrame({
-        "mean rating 0-10": done[rated].mean().rename(lambda c: c.removeprefix("feature_rating__")),
+        "mean rating 0-5": done[rated].mean().rename(lambda c: c.removeprefix("feature_rating__")),
         "% most AI-looking": 100 * done["top_ai_feature"].value_counts(normalize=True),
     }).round(1).fillna(0)
     print("Per feature:")
-    print(features.sort_values("mean rating 0-10", ascending=False).to_string(), "\n")
+    print(features.sort_values("mean rating 0-5", ascending=False).to_string(), "\n")
 
     marks = data["marks"]
     if not marks.empty:

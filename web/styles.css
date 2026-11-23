@@ -181,7 +181,7 @@ body.study { overflow: hidden; }
 
 .option.disabled { cursor: default; opacity: 0.5; }
 
-/* Rating grid: one 0-10 row per feature, with an N/A button at the end. */
+/* Rating grid: one 0-5 row per feature, with an N/A button at the end. */
 .grid { margin-top: 10px; display: grid; gap: 10px; }
 .grid .scale-ends { margin-top: 0; }
 .grid-label { font-size: 13px; margin-bottom: 4px; }

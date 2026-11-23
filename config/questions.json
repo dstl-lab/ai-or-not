@@ -117,7 +117,7 @@
       "help": "Choose N/A if the site doesn't have that feature.",
       "rows": "features",
       "min": 0,
-      "max": 10,
+      "max": 5,
       "min_label": "Human-made",
       "max_label": "AI-generated",
       "allow_na": true

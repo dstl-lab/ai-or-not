@@ -88,7 +88,7 @@ MARKS = [mark("a1"), mark("b2", selector="#chart > svg > rect:nth-of-type(3)",
 
 FULL = {
     "ai_marks": MARKS,
-    "feature_rating": {**{f: 3 for f in FEATURES}, "gradients": 9, "emoji_icons": 8, "charts": "na"},
+    "feature_rating": {**{f: 3 for f in FEATURES}, "gradients": 5, "emoji_icons": 4, "charts": "na"},
     "top_ai_feature": "gradients",
     "ai_extent": "most",
     "design_generic": 5,
