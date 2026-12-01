@@ -87,10 +87,14 @@ MARKS = [mark("a1"), mark("b2", selector="#chart > svg > rect:nth-of-type(3)",
                          kind="Chart or graphic", text="", page="story.html")]
 
 FULL = {
+    "ai_look_overall": 3,
     "ai_marks": MARKS,
-    "feature_rating": {**{f: 3 for f in FEATURES}, "gradients": 5, "emoji_icons": 4, "charts": "na"},
-    "ai_extent": "most",
-    "human_thought": 4,
+    "ai_use_est": 2,
+    "story_message": 4,
+    "story_flow": 4,
+    "story_intent": 3,
+    "effort_est": 4,
+    "confidence": 3,
     "quality": 4,
     "overall_impression": "Clean charts, but the writing feels generic.",
     "seen_before": "no",

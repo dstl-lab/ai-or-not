@@ -75,7 +75,8 @@ def marks_summary(value):
 
 
 def marks_count(value):
-    return len(value) if isinstance(value, list) else 0 if value is not None else ""
+    """Spots marked; marking is optional, so no answer means none."""
+    return len(value) if isinstance(value, list) else 0
 
 
 def answer_columns(questions):

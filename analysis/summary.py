@@ -26,36 +26,33 @@ def main():
         print("No completed judgments yet.")
         return
 
-    rated = [c for c in done.columns if c.startswith("feature_rating__")]
     done["n_marks"] = pd.to_numeric(done["ai_marks__count"], errors="coerce")
-    done["mean_rating"] = done[rated].mean(axis=1)  # N/A rows are skipped
-
     per_site = done.groupby(["site_position", "site_title"]).agg(
         n=("participant_id", "count"),
-        mean_spots_marked=("n_marks", "mean"),
-        mean_feature_rating=("mean_rating", "mean"),
-        mean_human_thought=("human_thought", "mean"),
-        mean_quality=("quality", "mean"),
-        mean_minutes=("seconds_on_site", lambda s: s.mean() / 60),
+        ai_look=("ai_look_overall", "mean"),
+        ai_use=("ai_use_est", "mean"),
+        spots_marked=("n_marks", "mean"),
+        message=("story_message", "mean"),
+        flow=("story_flow", "mean"),
+        intent=("story_intent", "mean"),
+        effort=("effort_est", "mean"),
+        confidence=("confidence", "mean"),
+        quality=("quality", "mean"),
+        minutes=("seconds_on_site", lambda s: s.mean() / 60),
     ).round(2)
-    with pd.option_context("display.width", 140, "display.max_colwidth", 45):
-        print("Per website:")
+    with pd.option_context("display.width", 160, "display.max_colwidth", 40):
+        print("Per website (means; ai_look and ai_use are 0-5, the rest 1-5):")
         print(per_site.to_string(), "\n")
-
-    features = pd.DataFrame({
-        "mean rating 1-5": done[rated].mean().rename(lambda c: c.removeprefix("feature_rating__")),
-        "% rated N/A": 100 * done[rated].isna().mean().rename(lambda c: c.removeprefix("feature_rating__")),
-    }).round(1)
-    print("Per feature:")
-    print(features.sort_values("mean rating 1-5", ascending=False).to_string(), "\n")
 
     marks = data["marks"]
     if not marks.empty:
         print("What kind of element participants marked:")
         print(marks["kind"].value_counts().to_string(), "\n")
 
-    r = done["n_marks"].corr(done["mean_rating"])
-    print(f"Correlation between spots marked and mean feature rating: r = {r:.2f}")
+    r = done["ai_look_overall"].corr(done["ai_use_est"])
+    print(f"Correlation between first-glance AI look and estimated AI use: r = {r:.2f}")
+    r = done["ai_use_est"].corr(done["quality"])
+    print(f"Correlation between estimated AI use and quality: r = {r:.2f}")
 
 
 if __name__ == "__main__":

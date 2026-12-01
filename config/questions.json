@@ -1,5 +1,5 @@
 {
-  "version": "phd-v2",
+  "version": "phd-v3",
   "_about": "Three sections: `background` (once, before the first website), `questions` (asked about every website, in the right-hand panel) and `closing` (once, after the last website). Question ids must be unique across all three. Types: boolean, single, multi, scale, grid, marks (click spots on the website), text (short free text, `max_length` characters). All questions are required unless \"required\": false. `options` (or a grid's `rows`) may be the name of a list in `option_lists`, so the same feature list is shared everywhere, including the AI-rater prompt. Keep each option's \"value\" stable once data collection starts; it is what gets stored. Labels can be reworded freely.",
   "option_lists": {
     "features": [
@@ -104,44 +104,73 @@
   ],
   "questions": [
     {
+      "id": "ai_look_overall",
+      "type": "scale",
+      "prompt": "At first glance, how AI-generated does this website look overall?",
+      "min": 0,
+      "max": 5,
+      "min_label": "Clearly human-made",
+      "max_label": "Clearly AI-generated"
+    },
+    {
       "id": "ai_marks",
       "type": "marks",
       "prompt": "Click directly on the website to mark any parts that look AI-generated.",
-      "help": "Press Start marking below, then click spots on the website on the left (text, charts, buttons, anything). Mark as many as you like, then press Done marking.",
-      "none_label": "Nothing on this site looks AI-generated"
+      "required": false
     },
     {
-      "id": "feature_rating",
-      "type": "grid",
-      "prompt": "How AI-generated does each feature look?",
-      "help": "Choose N/A if the site doesn't have that feature.",
-      "rows": "features",
+      "id": "ai_use_est",
+      "type": "scale",
+      "prompt": "Overall, how much do you think the student relied on AI to make this site?",
+      "min": 0,
+      "max": 5,
+      "min_label": "No AI at all",
+      "max_label": "Entirely AI"
+    },
+    {
+      "id": "story_message",
+      "type": "scale",
+      "prompt": "The website has a clear main message or question.",
       "min": 1,
       "max": 5,
-      "min_label": "Human-made",
-      "max_label": "AI-generated",
-      "allow_na": true
+      "min_label": "Strongly disagree",
+      "max_label": "Strongly agree"
     },
     {
-      "id": "ai_extent",
-      "type": "single",
-      "prompt": "How much of this site do you think AI built?",
-      "options": [
-        {"value": "none", "label": "None"},
-        {"value": "a_little", "label": "A little"},
-        {"value": "about_half", "label": "About half"},
-        {"value": "most", "label": "Most"},
-        {"value": "nearly_all", "label": "Nearly all"}
-      ]
-    },
-    {
-      "id": "human_thought",
+      "id": "story_flow",
       "type": "scale",
-      "prompt": "How much human thought does this site show (choices, ideas, care)?",
+      "prompt": "The visualizations and text work together to walk me through the story.",
+      "min": 1,
+      "max": 5,
+      "min_label": "Strongly disagree",
+      "max_label": "Strongly agree"
+    },
+    {
+      "id": "story_intent",
+      "type": "scale",
+      "prompt": "The design choices (charts, layout, interactions) seem intentional and fit the story.",
+      "min": 1,
+      "max": 5,
+      "min_label": "Strongly disagree",
+      "max_label": "Strongly agree"
+    },
+    {
+      "id": "effort_est",
+      "type": "scale",
+      "prompt": "How much effort do you think the student(s) put into this project?",
       "min": 1,
       "max": 5,
       "min_label": "Very little",
       "max_label": "A great deal"
+    },
+    {
+      "id": "confidence",
+      "type": "scale",
+      "prompt": "How confident are you in your judgments about this site?",
+      "min": 1,
+      "max": 5,
+      "min_label": "Not at all",
+      "max_label": "Very confident"
     },
     {
       "id": "quality",

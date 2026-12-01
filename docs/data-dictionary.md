@@ -18,9 +18,8 @@ export unless you tick *Include practice sessions* (or pass `--practice`).
 | `completed_at` | When they first answered everything and pressed Next (blank = not finished) |
 | `seconds_on_site` | Time this site was on screen with the study tab visible, summed over visits |
 | *one column per question id* | The latest answer (see question ids below). Booleans are `TRUE`/`FALSE`; multi-selects are `; `-separated |
-| `feature_rating__<feature>` | The 1–5 grid, one column per feature; `NA` = participant chose N/A |
-| `ai_marks` | Short list of the spots clicked on the site (`1. Heading: … \| 2. Chart or graphic`), or `none` |
-| `ai_marks__count` | Number of spots clicked (0 if they ticked "Nothing feels AI-generated") |
+| `ai_marks` | Short list of the spots clicked on the site (`1. Heading: … \| 2. Chart or graphic`); blank if none |
+| `ai_marks__count` | Number of spots clicked (0 = nothing marked, i.e. nothing looked AI-generated) |
 | `<question>__<option>` | 1/0 indicator for each multi-select option (1 = ticked), blank if unanswered |
 
 ### `responses_long.csv`: one row per participant × website × question
@@ -70,10 +69,9 @@ participants by `selector` (or by which section contains it) rather than by pixe
 `site_award`, `first_opened_at`, `completed_at`, `seconds_on_site`, `revision` (number of answer
 changes saved for this site).
 
-## Questions (`config/questions.json`, version `phd-v2`)
+## Questions (`config/questions.json`, version `phd-v3`)
 
-The feature list is defined once (`option_lists.features`) and shared by `feature_rating`,
-and `reliable_signs`, so the same list can be given to the AI
+The feature list is defined once (`option_lists.features`) and used by `reliable_signs`, so the same list can be given to the AI
 rater: `color_scheme` (Colors), `gradients`, `typography` (Fonts), `emoji_icons`, `buttons`
 (Buttons and hover effects), `layout` (Layout and spacing), `animations`, `charts`, `writing`,
 `navigation`.
@@ -96,10 +94,14 @@ rater: `color_scheme` (Colors), `gradients`, `typography` (Fonts), `emoji_icons`
 
 | id | Type | Prompt | Stored values |
 |---|---|---|---|
-| `ai_marks` | marks (click on the site) | Click directly on the website to mark any parts that look AI-generated. | list of marks (any number; see `marks.csv`), or `"none"` |
-| `feature_rating` | grid 1–5 + N/A | How AI-generated does each feature look? | `{feature: 1–5 or "na"}`; 1 human-made – 5 AI-generated |
-| `ai_extent` | single | How much of this site do you think AI built? | `none`, `a_little`, `about_half`, `most`, `nearly_all` |
-| `human_thought` | scale 1–5 | How much human thought does this site show (choices, ideas, care)? | 1 very little – 5 a great deal |
+| `ai_look_overall` | scale 0–5 | At first glance, how AI-generated does this website look overall? | 0 clearly human-made – 5 clearly AI-generated |
+| `ai_marks` | marks (click on the site, optional) | Click directly on the website to mark any parts that look AI-generated. | list of marks (any number; see `marks.csv`); blank if none |
+| `ai_use_est` | scale 0–5 | Overall, how much do you think the student relied on AI to make this site? | 0 no AI at all – 5 entirely AI |
+| `story_message` | scale 1–5 | The website has a clear main message or question. | 1 strongly disagree – 5 strongly agree |
+| `story_flow` | scale 1–5 | The visualizations and text work together to walk me through the story. | 1 strongly disagree – 5 strongly agree |
+| `story_intent` | scale 1–5 | The design choices (charts, layout, interactions) seem intentional and fit the story. | 1 strongly disagree – 5 strongly agree |
+| `effort_est` | scale 1–5 | How much effort do you think the student(s) put into this project? | 1 very little – 5 a great deal |
+| `confidence` | scale 1–5 | How confident are you in your judgments about this site? | 1 not at all – 5 very confident |
 | `quality` | scale 1–5 | Regardless of how it was made, how good is this project? | 1 poor – 5 excellent |
 | `overall_impression` | text (optional) | What's your overall impression of this website? | free text, up to 1000 characters; blank if skipped |
 | `seen_before` | single | Have you seen this site before? | `no`, `yes_seen`, `yes_made` |

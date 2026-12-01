@@ -1,7 +1,7 @@
 import csv
 import io
 
-from conftest import BACKGROUND, CLOSING, FULL, MARKS, SITES, mark, start, survey
+from conftest import BACKGROUND, CLOSING, FEATURES, FULL, MARKS, SITES, mark, start, survey
 
 
 def answer(client, sid, site, answers):
@@ -48,7 +48,7 @@ def test_websites_stay_locked_until_background_is_answered(client):
 
 def test_survey_answers_are_validated_per_section(client):
     sid = start(client, background=False)
-    assert survey(client, sid, "background", {"human_thought": 3}).status_code == 422  # a site question
+    assert survey(client, sid, "background", {"effort_est": 3}).status_code == 422  # a site question
     assert survey(client, sid, "background", {"phd_year": "y9"}).status_code == 422
     assert survey(client, sid, "nonsense", {}).status_code == 404
 
@@ -57,8 +57,7 @@ def test_shared_feature_list_is_used_everywhere(client):
     sid = start(client)
     data = client.get(f"/api/sessions/{sid}").json()
     by_id = {q["id"]: q for q in data["questions"] + data["closing"]}
-    rows = [r["value"] for r in by_id["feature_rating"]["rows"]]
-    assert [o["value"] for o in by_id["reliable_signs"]["options"]] == rows
+    assert [o["value"] for o in by_id["reliable_signs"]["options"]] == FEATURES
 
 
 def test_participant_ids_are_validated_and_duplicates_need_confirmation(client):
@@ -72,19 +71,10 @@ def test_participant_ids_are_validated_and_duplicates_need_confirmation(client):
 def test_cannot_complete_a_site_with_missing_answers(client):
     sid = start(client)
     res = answer(client, sid, "alpha", {"ai_marks": MARKS})
-    assert "feature_rating" in res.json()["missing"]
+    assert "quality" in res.json()["missing"]
     res = complete(client, sid, "alpha")
     assert res.status_code == 422
-    assert "feature_rating" in res.json()["detail"]["missing"]
-
-
-def test_grid_needs_every_row_and_accepts_na(client):
-    sid = start(client)
-    partial = {k: v for k, v in FULL["feature_rating"].items() if k != "writing"}
-    res = answer(client, sid, "alpha", {**FULL, "feature_rating": partial})
-    assert res.json()["missing"] == ["feature_rating"]
-    assert answer(client, sid, "alpha", FULL).json()["missing"] == []
-    assert client.app_state.db.answers(sid)["alpha"]["feature_rating"]["charts"] == "na"
+    assert "quality" in res.json()["detail"]["missing"]
 
 
 def test_later_sites_unlock_only_after_completion(client):
@@ -97,13 +87,11 @@ def test_later_sites_unlock_only_after_completion(client):
 
 def test_invalid_answers_are_rejected(client):
     sid = start(client)
-    for bad in ({"human_thought": 9}, {"quality": 0}, {"ai_extent": "lots"},
-                {"top_ai_feature": "gradients"},  # a removed question
+    for bad in ({"effort_est": 9}, {"quality": 0}, {"ai_look_overall": 6}, {"ai_use_est": -1},
+                {"feature_rating": {"gradients": 3}}, {"ai_extent": "most"},  # removed questions
                 {"overall_impression": 3}, {"overall_impression": "x" * 1001},
                 {"made_up_question": 1}, {"field": "cs"},  # background question on a site
-                {"feature_rating": {"gradients": 6}}, {"feature_rating": {"gradients": 0}},
-                {"feature_rating": {"gradients": True}},
-                {"feature_rating": {"not_a_feature": 3}}, {"feature_rating": [3]}):
+                {"confidence": True}, {"story_flow": "4"}):
         assert answer(client, sid, "alpha", bad).status_code == 422, bad
 
 
@@ -117,13 +105,15 @@ def test_overall_impression_is_optional_free_text(client):
     assert client.app_state.db.answers(sid)["alpha"]["overall_impression"] == FULL["overall_impression"]
 
 
-def test_marks_accept_any_number_of_clicks_or_none(client):
+def test_marks_are_optional_and_any_number_is_fine(client):
     sid = start(client)
     many = [mark(f"m{i}") for i in range(25)]
     assert answer(client, sid, "alpha", {**FULL, "ai_marks": many}).json()["missing"] == []
-    assert answer(client, sid, "alpha", {**FULL, "ai_marks": "none"}).json()["missing"] == []
-    res = answer(client, sid, "alpha", {"ai_marks": None})
-    assert res.json()["missing"] == ["ai_marks"]
+    assert answer(client, sid, "alpha", {**FULL, "ai_marks": None}).json()["missing"] == []
+    assert answer(client, sid, "alpha", {"ai_marks": "none"}).status_code == 422  # no "nothing" box
+    assert complete(client, sid, "alpha").status_code == 200
+    wide = list(csv.DictReader(io.StringIO(client.get("/api/export/responses_wide.csv").text)))
+    assert wide[0]["ai_marks__count"] == "0"
 
 
 def test_malformed_marks_are_rejected(client):
@@ -141,11 +131,11 @@ def test_editing_a_completed_site_keeps_history(client):
     sid = start(client)
     answer(client, sid, "alpha", FULL)
     complete(client, sid, "alpha")
-    answer(client, sid, "alpha", {**FULL, "human_thought": 2})
+    answer(client, sid, "alpha", {**FULL, "effort_est": 2})
     db = client.app_state.db
-    assert db.answers(sid)["alpha"]["human_thought"] == 2
+    assert db.answers(sid)["alpha"]["effort_est"] == 2
     history = db.export_rows(
-        "SELECT value FROM response_history WHERE session_id = ? AND question_id = 'human_thought'", (sid,))
+        "SELECT value FROM response_history WHERE session_id = ? AND question_id = 'effort_est'", (sid,))
     assert [h["value"] for h in history] == ["4", "2"]
 
 
@@ -177,8 +167,7 @@ def test_full_session_and_exports(client):
     assert row["participant_id"] == "P01"
     assert row["ai_marks__count"] == "2"
     assert row["ai_marks"] == "1. Heading: Breathing Smoke | 2. Chart or graphic"
-    assert row["feature_rating__gradients"] == "5" and row["feature_rating__charts"] == "NA"
-    assert "feature_rating" not in row  # the grid is only exported one column per feature
+    assert row["ai_look_overall"] == "3" and row["story_intent"] == "3"
     assert float(row["seconds_on_site"]) == 240
 
     long = list(csv.DictReader(io.StringIO(client.get("/api/export/responses_long.csv").text)))
@@ -210,8 +199,8 @@ def test_finish_revalidates_previously_completed_answers(client):
     sid = start(client)
     finish_all_sites(client, sid)
     survey(client, sid, "closing", CLOSING)
-    answer(client, sid, "alpha", {"human_thought": None})
+    answer(client, sid, "alpha", {"effort_est": None})
     assert client.post(f"/api/sessions/{sid}/finish").status_code == 422
     assert client.app_state.db.get_session(sid)["finished_at"] is None
-    answer(client, sid, "alpha", {"human_thought": 4})
+    answer(client, sid, "alpha", {"effort_est": 4})
     assert client.post(f"/api/sessions/{sid}/finish").status_code == 200

@@ -659,6 +659,10 @@ function addMark(event, win, site) {
     scroll_y: Math.round(win.scrollY), viewport_w: win.innerWidth, viewport_h: win.innerHeight,
     created_at: new Date().toISOString(),
   };
+  // Clicking a spot that is already marked unmarks it.
+  const doc = win.document;
+  const existing = siteMarks().find((m) => m.page === mark.page && resolveMark(m, doc) === el);
+  if (existing) return updateMarks(q, siteMarks().filter((m) => m !== existing));
   marker.cache.set(mark.id, el);
   updateMarks(q, [...siteMarks(), mark]);
 }
@@ -669,41 +673,8 @@ function updateMarks(q, marks) {
   drawOverlay();
 }
 
-function showMark(mark) {
-  const win = frameWindow();
-  const site = currentSite();
-  if (!win) return;
-  if (mark.page !== pageOf(win, site)) {
-    win.location.href = site.home + mark.page;
-    return;
-  }
-  resolveMark(mark, win.document)?.scrollIntoView({ behavior: "smooth", block: "center" });
-}
-
 function onMarksClick(e) {
-  const btn = e.target.closest("button[data-action]");
-  const q = marksQuestion();
-  if (!btn || !q) return;
-  if (btn.dataset.action === "toggle") return setMarking(!marker.active);
-  const mark = siteMarks().find((m) => m.id === btn.closest("li")?.dataset.mark);
-  if (!mark) return;
-  if (btn.dataset.action === "remove") updateMarks(q, siteMarks().filter((m) => m !== mark));
-  else if (btn.dataset.action === "show") showMark(mark);
-}
-
-function onNoneMarked(q, checkbox) {
-  const marks = siteMarks();
-  if (checkbox.checked && marks.length &&
-      !confirm(`Remove your ${marks.length} mark${marks.length === 1 ? "" : "s"} on this website?`)) {
-    checkbox.checked = false;
-    return;
-  }
-  if (checkbox.checked) setMarking(false, { quiet: true });
-  updateMarks(q, []);
-  if (checkbox.checked) {
-    setAnswer(q, "none");
-    rerenderQuestion(q);
-  }
+  if (e.target.closest("button[data-action=toggle]") && marksQuestion()) setMarking(!marker.active);
 }
 
 function renderMarks(q, value) {
@@ -715,32 +686,10 @@ function renderMarks(q, value) {
   toggle.dataset.action = "toggle";
   toggle.className = "mark-toggle" + (marker.active ? " primary" : "");
   toggle.textContent = marker.active ? "Done marking" : marks.length ? "Mark more spots" : "Start marking";
-  box.append(toggle);
-
-  if (marks.length) {
-    const list = document.createElement("ol");
-    list.className = "mark-list";
-    marks.forEach((m, i) => {
-      const li = document.createElement("li");
-      li.dataset.mark = m.id;
-      const num = document.createElement("span");
-      num.className = "mark-num";
-      num.textContent = i + 1;
-      const desc = document.createElement("button");
-      Object.assign(desc, { type: "button", className: "mark-desc", title: "Show it on the website" });
-      desc.dataset.action = "show";
-      desc.textContent = m.kind + (m.text ? `: ${m.text}` : "");
-      const remove = document.createElement("button");
-      Object.assign(remove, { type: "button", className: "mark-small", textContent: "×",
-                              title: "Remove this mark" });
-      remove.setAttribute("aria-label", `Remove mark ${i + 1}`);
-      remove.dataset.action = "remove";
-      li.append(num, desc, remove);
-      list.append(li);
-    });
-    box.append(list);
-  }
-  if (q.none_label) box.append(option("checkbox", `q-${q.id}-none`, "none", q.none_label, value === "none"));
+  const count = document.createElement("p");
+  count.className = "mark-count";
+  count.textContent = `${marks.length} spot${marks.length === 1 ? "" : "s"} marked`;
+  box.append(toggle, count);
   return box;
 }
 
@@ -896,7 +845,6 @@ function onChange(e) {
   const fieldset = e.target.closest("fieldset.q");
   if (!fieldset) return;
   const q = state.byId[fieldset.dataset.qid];
-  if (q.type === "marks") return onNoneMarked(q, e.target);
   if (q.type === "multi" && e.target.checked) {
     // An exclusive option ("None") can't be combined with the others.
     const exclusive = e.target.dataset.exclusive === "true";
