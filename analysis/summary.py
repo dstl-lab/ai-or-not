@@ -17,7 +17,7 @@ def main():
 
     data = load(include_practice=args.practice)
     wide = data["responses_wide"]
-    done = wide[wide["completed_at"].astype(bool)]
+    done = wide[wide["completed_at"].astype(bool)].copy()
     sessions = data["sessions"]
     print(f"Participants: {sessions['participant_id'].nunique()}  "
           f"(finished sessions: {sessions['finished_at'].astype(bool).sum()})")
@@ -26,24 +26,33 @@ def main():
         print("No completed judgments yet.")
         return
 
+    done["n_marks"] = pd.to_numeric(done["ai_marks__count"], errors="coerce")
     per_site = done.groupby(["site_position", "site_title"]).agg(
         n=("participant_id", "count"),
-        pct_judged_ai=("ai_generated", lambda s: round(100 * s.mean())),
-        mean_confidence=("confidence", "mean"),
-        mean_polish=("polish", "mean"),
-        mean_minutes=("seconds_on_site", lambda s: s.mean() / 60),
+        ai_look=("ai_look_overall", "mean"),
+        ai_use=("ai_use_est", "mean"),
+        spots_marked=("n_marks", "mean"),
+        message=("story_message", "mean"),
+        flow=("story_flow", "mean"),
+        intent=("story_intent", "mean"),
+        effort=("effort_est", "mean"),
+        confidence=("confidence", "mean"),
+        quality=("quality", "mean"),
+        minutes=("seconds_on_site", lambda s: s.mean() / 60),
     ).round(2)
-    with pd.option_context("display.width", 140, "display.max_colwidth", 45):
-        print("Per website:")
+    with pd.option_context("display.width", 160, "display.max_colwidth", 40):
+        print("Per website (means; ai_look and ai_use are 0-5, the rest 1-5):")
         print(per_site.to_string(), "\n")
 
-    cue_cols = [c for c in done.columns if c.startswith("cues__")]
-    cues = pd.DataFrame({
-        "judged AI": done.loc[done["ai_generated"] == True, cue_cols].mean(),  # noqa: E712
-        "judged human": done.loc[done["ai_generated"] == False, cue_cols].mean(),  # noqa: E712
-    }).rename(index=lambda c: c.removeprefix("cues__"))
-    print("Share of judgments citing each feature:")
-    print((100 * cues).round(0).sort_values("judged AI", ascending=False).to_string())
+    marks = data["marks"]
+    if not marks.empty:
+        print("What kind of element participants marked:")
+        print(marks["kind"].value_counts().to_string(), "\n")
+
+    r = done["ai_look_overall"].corr(done["ai_use_est"])
+    print(f"Correlation between first-glance AI look and estimated AI use: r = {r:.2f}")
+    r = done["ai_use_est"].corr(done["quality"])
+    print(f"Correlation between estimated AI use and quality: r = {r:.2f}")
 
 
 if __name__ == "__main__":
